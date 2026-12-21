@@ -2805,7 +2805,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var c = state.modes[md] && state.modes[md].circles[idx]; if (!c) { setStatus('بنکە نەدۆزرایەوە', true); return; }
     var circle = JSON.parse(JSON.stringify(c)), vByNo = {};
     Object.keys(circle.votes || {}).forEach(function(pid){ var bi = String(pid).split('@'), p = partyById(bi[0]); if (p) vByNo[String(p.no) + (bi.length > 1 ? '@' + bi.slice(1).join('@') : '')] = circle.votes[pid]; });
-    circle.votesByNo = vByNo; delete circle.votes;
+    var vMerged = {};
+    Object.keys(vByNo).forEach(function(kk){
+      var bno = String(kk).split('@')[0], src = vByNo[kk], dst = vMerged[bno];
+      if (!dst) { dst = vMerged[bno] = { lv: {}, cv: {}, st: {}, sc: {}, dn: {}, pc: {}, _n: {} }; }
+      ['lv', 'cv', 'st'].forEach(function(f){ var o = src[f] || {}; Object.keys(o).forEach(function(k){ if (o[k] == null || String(o[k]).trim() === '') return; dst[f][k] = String(num(dst[f][k]) + num(o[k])); }); });
+      var sc = src.sc || {}; Object.keys(sc).forEach(function(k){ var o = sc[k] || {}; if (!dst.sc[k]) dst.sc[k] = {}; Object.keys(o).forEach(function(q){ if (o[q] == null || String(o[q]).trim() === '') return; dst.sc[k][q] = String(num(dst.sc[k][q]) + num(o[q])); }); });
+      var ks = {}; ['lv', 'cv', 'st', 'dn'].forEach(function(f){ Object.keys(src[f] || {}).forEach(function(k){ ks[k] = 1; }); });
+      Object.keys(ks).forEach(function(k){ var d = !!(src.dn && src.dn[k]); dst.dn[k] = (dst._n[k] ? dst.dn[k] : true) && d; dst._n[k] = 1; if (src.pc && src.pc[k]) dst.pc[k] = true; });
+    });
+    Object.keys(vMerged).forEach(function(bno){ var d = vMerged[bno]; delete d._n; Object.keys(d.dn).forEach(function(k){ if (!d.dn[k]) delete d.dn[k]; }); });
+    circle.votesByNo = vMerged; circle.votesByNoGov = vByNo; delete circle.votes;
     var payload = { app: 'hbz-center', v: 1, committee: cmName(), mode: md, no: String(c.no || ''), circle: circle };
     setStatus('شیفرە دەکرێت…');
     var nm = (cmName() + ' - ' + MODES[md] + ' - بنکە ' + (c.no || '')).replace(/[\\\/:*?"<>|]/g, '-') + '.json';
@@ -2833,6 +2843,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   function impLog(name, ok, msg){ var el = document.getElementById('imp-log'); if (!el) return; el.insertAdjacentHTML('beforeend', '<p class="' + (ok ? 'implok' : 'imperr') + '">' + (ok ? '✓ ' : '✗ ') + esc(name) + (msg ? ' — ' + esc(msg) : '') + '</p>'); }
   function mergeCircle(md, circle){
     var votes = {};
+    if (circle.votesByNoGov) { circle.votesByNo = circle.votesByNoGov; delete circle.votesByNoGov; }
     Object.keys(circle.votesByNo || {}).forEach(function(no){ var bn = String(no).split('@'), p = partyByNo(bn[0]); if (p) votes[p.id + (bn.length > 1 ? '@' + bn.slice(1).join('@') : '')] = circle.votesByNo[no]; });
     circle.votes = votes; delete circle.votesByNo;
     var list = state.modes[md].circles, ix = -1;
