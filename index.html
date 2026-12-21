@@ -2804,7 +2804,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var parts = selEl.value.split(':'), md = parts[0], idx = +parts[1];
     var c = state.modes[md] && state.modes[md].circles[idx]; if (!c) { setStatus('بنکە نەدۆزرایەوە', true); return; }
     var circle = JSON.parse(JSON.stringify(c)), vByNo = {};
-    Object.keys(circle.votes || {}).forEach(function(pid){ var p = partyById(pid); if (p) vByNo[p.no] = circle.votes[pid]; });
+    Object.keys(circle.votes || {}).forEach(function(pid){ var bi = String(pid).split('@'), p = partyById(bi[0]); if (p) vByNo[String(p.no) + (bi.length > 1 ? '@' + bi.slice(1).join('@') : '')] = circle.votes[pid]; });
     circle.votesByNo = vByNo; delete circle.votes;
     var payload = { app: 'hbz-center', v: 1, committee: cmName(), mode: md, no: String(c.no || ''), circle: circle };
     setStatus('شیفرە دەکرێت…');
@@ -2833,7 +2833,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   function impLog(name, ok, msg){ var el = document.getElementById('imp-log'); if (!el) return; el.insertAdjacentHTML('beforeend', '<p class="' + (ok ? 'implok' : 'imperr') + '">' + (ok ? '✓ ' : '✗ ') + esc(name) + (msg ? ' — ' + esc(msg) : '') + '</p>'); }
   function mergeCircle(md, circle){
     var votes = {};
-    Object.keys(circle.votesByNo || {}).forEach(function(no){ var p = partyByNo(no); if (p) votes[p.id] = circle.votesByNo[no]; });
+    Object.keys(circle.votesByNo || {}).forEach(function(no){ var bn = String(no).split('@'), p = partyByNo(bn[0]); if (p) votes[p.id + (bn.length > 1 ? '@' + bn.slice(1).join('@') : '')] = circle.votesByNo[no]; });
     circle.votes = votes; delete circle.votesByNo;
     var list = state.modes[md].circles, ix = -1;
     for (var i = 0; i < list.length; i++) { if (String(list[i].no) === String(circle.no)) { ix = i; break; } }
