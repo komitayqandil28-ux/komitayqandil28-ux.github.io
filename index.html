@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="ckb" dir="rtl" data-theme="light">
-<head>
+<html lang="ckb" dir="rtl" data-theme="light"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -153,6 +152,8 @@ details.paste summary{cursor:pointer;color:var(--accent);font-weight:600;padding
 .card.gov{border-color:#d98a00}
 .card.gov h2{color:#8a4b00}
 .invbox .two{margin:0}
+.invbox .three{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin:0}
+.invbox .three label{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .invbox{margin-top:10px;padding:10px;border-radius:10px;border:1px dashed var(--line);background:var(--bg)}
 .invbox input{background:var(--surface)}
 table.xl tfoot tr.invrow td{background:#fff4e0;color:#8a4b00;border-top:1px solid var(--line);font-weight:700}
@@ -524,6 +525,9 @@ body.barfix .wrap{padding-bottom:96px}
 .bar .in{max-width:var(--maxw);margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
 .status{font-size:13px;color:var(--muted);min-width:0}
 .status.warn{color:var(--danger)}
+#svtoast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:99999;background:#1f7a4d;color:#fff;font-weight:700;font-size:20px;padding:18px 28px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;max-width:85vw;min-width:min(280px,85vw);line-height:1.6}
+#svtoast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#svtoast small{display:block;font-size:14px;font-weight:500;opacity:.9}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
@@ -902,11 +906,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="btn" id="save" type="button">پاشەکەوتکردن</button>
   </div></div>
   <div id="alertbar" role="status" aria-live="polite"></div>
-  <input id="fs-in" type="file" accept=".json,application/json" hidden>
+  <input id="fs-in" type="file" accept=".json,application/json" hidden="">
 <div id="app"></div>
 </div>
-<script type="application/json" id="state">{"ts":1797714062506,"parties":[],"modes":{"gen":{"voters":"","circles":[],"sel":{"party":"","cand":""}},"spc":{"voters":"","circles":[],"sel":{"party":"","cand":""}}},"users":[],"sharedUser":"","archive":[],"meta":{"title":"","session":"یازەیەم","date":"1/1/2027","govs":"هەولێر، سلێمانی، دهۆک، هەڵەبجە","turnOn":"2026-11-26","active":{"spc":true,"gen":true},"showRes":true,"committee":"کۆمیتەی قەندیل"},"log":[]}</script>
-<script>window.__CENTER__=true;</script>
+<script type="application/json" id="state">{"ts":1797864913792,"parties":[{"id":"pmxxe9flvyu","name":"یەکێتی","no":"200","cands":{"1":"دەرباز","2":"میلاد","3":"ئاری","4":"سەروا","5":"بەروار","6":"مەیلی","7":"ێیلام","8":"بەروار","9":"نیدا","10":"رۆهان"}},{"id":"pmxxe9ul0wx","name":"پارتی","no":"201"},{"id":"pmxxea48h2f4","name":"گۆران","no":"202"},{"id":"pmxxeabuf3g","name":"نەوەی نوێ","no":"203"},{"id":"pmxxealp5er","name":"کۆمەل","no":"204"},{"id":"pmxxeat172e0","name":"یەکگرتوو","no":"205"}],"modes":{"gen":{"voters":"","circles":[],"sel":{"party":"","cand":""}},"spc":{"voters":"1500","circles":[{"id":"cmxxe7c116e","no":"1296","voters":"1500","centerNo":"","centers":[{"id":"kmxxe7c11lm","no":"1296","name":"ئامادەیی سەنگەسەر","voters":"1500"}],"stCenter":["kmxxe7c11lm","kmxxe7c11lm","kmxxe7c11lm"],"stVoters":["500","500","500"],"stDel":{},"inv":{},"valid":{},"stationNames":[],"stationNos":["129601","129602","129603"],"stations":"3","regCode":"1298","regName":"بیتواتە","head":"","computer":"","votes":{},"sturn":{},"turnout":{}}],"sel":{"party":"","cand":""}}},"users":[],"sharedUser":"","meta":{"title":"","session":"یازەیەم","date":"1/1/2027","govs":"هەولێر، سلێمانی، دهۆک، هەڵەبجە","turnOn":"2026-11-26","active":{"spc":true,"gen":true},"showRes":true,"committee":"کۆمیتەی قەندیل"},"clogins":[{"mode":"spc","no":"1296","name":"بنکەی 1296 · ئامادەیی سەنگەسەر","salt":"e84uhw3mjvn8128fj8699w","hash":"2vZ0+gozAik10xNlmbkpVn5isGyrpjw6PV1vu2XvOj0="}]}</script>
+<script>window.__CENTER__=true;window.__LOGIN__=true;</script>
 <script id="app-js">
 (function(){
   var KEY = 'malband24-election-v2';
@@ -914,10 +918,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   var FSAPI = SA && typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
   var CENTER = (function(){ try { return window.__CENTER__ === true; } catch(e){ return false; } })();
   var BK = KEY + '-mycircle';
-  function myBanke(){ try { return localStorage.getItem(BK) || ''; } catch(e){ return ''; } }
-  function setMyBanke(v){ try { if (v) localStorage.setItem(BK, v); else localStorage.removeItem(BK); } catch(e){} }
+  function myBanke(){ if (CLOGIN) return sessionBanke; try { return localStorage.getItem(BK) || ''; } catch(e){ return ''; } }
+  function setMyBanke(v){ if (CLOGIN) { sessionBanke = v || ''; return; } try { if (v) localStorage.setItem(BK, v); else localStorage.removeItem(BK); } catch(e){} }
+  function cloginHash(salt, pw){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + pw)).then(function(buf){ return b64(new Uint8Array(buf)); }); }
   var lastDist = null;
   if (CENTER) { FSAPI = false; }
+  var CLOGIN = (function(){ try { return window.__LOGIN__ === true; } catch(e){ return false; } })();
+  var sessionPw = '', sessionBanke = '', lastLink = null;
+  var SELF_HTML = ''; try { SELF_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; } catch(e){}
 
   /* ---- Kurdish/Arabic digits -> English digits while typing ---- */
   (function(){
@@ -1104,7 +1112,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   }
 
   function persistLocal(){ if (SA && FSAPI) return; try { localStorage.setItem(KEY, JSON.stringify({ base: baseTs, state: state })); } catch (e) {} }
-  function setStatus(msg, warn){ statusEl.textContent = msg; statusEl.className = 'status' + (warn ? ' warn' : ''); }
+  var wantToast = false, toastT = null;
+  function svToast(sub){ if (!wantToast) return; wantToast = false; var t = document.getElementById('svtoast'); if (!t) { t = document.createElement('div'); t.id = 'svtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.innerHTML = '✓ پاشەکەوت کرا' + (sub ? '<small>' + esc(sub) + '</small>' : ''); t.classList.add('on'); try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2200); }
+  function setStatus(msg, warn){ if (warn) wantToast = false; statusEl.textContent = msg; statusEl.className = 'status' + (warn ? ' warn' : ''); }
   function syncVoters(){ ['spc', 'gen'].forEach(function(k){ var m = state.modes[k]; if (!m) return; var t = 0; (m.circles || []).forEach(function(c){ t += cVot(c); }); m.voters = t ? String(t) : ''; }); }
   function touch(){ syncVoters(); state.ts = Date.now(); dirty = true; persistLocal(); setStatus(SA ? '' : 'پاشەکەوت دەکرێت…'); schedAuto(); }
   var autoT = null, pubBusy = false, pubAgain = false;
@@ -1460,7 +1470,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   function stPart(c, pid, f, k){ var v = c.votes[pid]; return v && v[f] && v[f][k] != null ? v[f][k] : ''; }
   function stCheck(c, pid, k){
     var cv = stPart(c, pid, 'cv', k), sum = stCandSum(c, pid, k);
-    if (key(cv) === '') return sum > 0 ? { ok: false, msg: 'دەنگی کاندیدت لە سەرەوە نەنووسیوە، بەڵام کۆی دەنگی کاندیدەکان ' + fmt(sum) + ' ـە.' } : { ok: true, msg: '' };
+    if (key(cv) === '') return { ok: true, msg: '' };
     if (num(cv) > 0 && sum === 0) return { ok: false, pending: true, msg: 'دەنگی کاندیدەکانت نەنووسیوە (دەنگی کاندید: ' + fmt(num(cv)) + ').' };
     if (num(cv) === sum) return { ok: true, msg: 'ڕاستە: کۆی دەنگی کاندیدەکان (' + fmt(sum) + ') یەکسانە بە دەنگی کاندید.' };
     return { ok: false, msg: 'هەڵەت هەیە: دەنگی کاندید ' + fmt(num(cv)) + ' ـە، بەڵام کۆی دەنگی کاندیدەکان ' + fmt(sum) + ' ـە' + (sum < num(cv) ? ' (' + fmt(num(cv) - sum) + ' کەمە).' : ' (' + fmt(sum - num(cv)) + ' زیادە).') };
@@ -1495,8 +1505,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     h += '</tbody><tfoot><tr><td colspan="2">کۆی لایەنەکان</td><td class="vc num">' + fmt(tl) + '</td><td class="vc num">' + fmt(tc) + '</td><td class="vc num">' + fmt(tt) + '</td><td></td></tr>';
     h += '<tr class="allrow"><td colspan="4">دەنگی دروست</td><td class="vc num">' + (val == null ? '—' : fmt(val)) + '</td><td class="sm">' + (rem == null ? '' : rem === 0 ? '<span class="chip ok">✓ یەکسانە</span>' : rem > 0 ? '<span class="chip pend">' + fmt(rem) + ' ماوە</span>' : '<span class="chip warn">' + fmt(-rem) + ' زیادە</span>') + '</td></tr>';
     h += '<tr class="invrow"><td colspan="4">دەنگی پوچەڵ</td><td class="vc num">' + (key(iv) !== '' ? fmt(num(iv)) : '—') + '</td><td></td></tr>';
-    var all = (val || 0) + num(iv), over = key(sv) && all > num(sv);
+    var all = (val || 0) + num(iv), over = key(sv) && all > num(sv), cst = (c.cast || {})[ik];
     h += '<tr class="allrow"><td colspan="4">کۆی دەنگەکان (دروست + پوچەڵ)</td><td class="vc num">' + fmt(all) + '</td><td class="sm">' + (over ? '<span class="chip warn">زیاترە</span>' : '') + '</td></tr>';
+    h += '<tr class="allrow"><td colspan="4">کۆی دەنگی دراو</td><td class="vc num">' + (key(cst) !== '' ? fmt(num(cst)) : '—') + '</td><td class="sm">' + (key(cst) === '' || key(iv) === '' ? '' : num(cst) === all ? '<span class="chip ok">✓ یەکسانە</span>' : '<span class="chip warn">یەکسان نییە</span>') + '</td></tr>';
     h += '<tr class="allrow"><td colspan="4">دەنگدەری وێستگە</td><td class="vc num">' + (key(sv) ? fmt(num(sv)) : '—') + '</td><td class="sm num">' + (key(sv) && num(sv) ? pct(all, num(sv)) : '') + '</td></tr>';
     return h + '</tfoot></table></div></div>';
   }
@@ -1550,8 +1561,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   }
   function stBox(c, k){
     if (!c.inv) c.inv = {}; if (!c.valid) c.valid = {};
-    var ik = invKey(k), vv = c.valid[ik], iv = c.inv[ik], ps = stPartySum(c, k);
-    var h = '<div class="invbox"><div class="two"><div><label for="vld">دەنگی دروست' + (mode === 'spc' && ui.gov ? ' · ' + esc(ui.gov) : '') + '</label><input id="vld" class="num" inputmode="numeric" data-valid="1" value="' + esc(vv == null ? '' : vv) + '"></div>';
+    if (!c.cast) c.cast = {};
+    var ik = invKey(k), vv = c.valid[ik], iv = c.inv[ik], cs = c.cast[ik], ps = stPartySum(c, k);
+    var h = '<div class="invbox"><div class="three"><div><label for="cst">کۆی دەنگی دراو</label><input id="cst" class="num" inputmode="numeric" data-cast="1" value="' + esc(cs == null ? '' : cs) + '"></div><div><label for="vld">دەنگی دروست' + (mode === 'spc' && ui.gov ? ' · ' + esc(ui.gov) : '') + '</label><input id="vld" class="num" inputmode="numeric" data-valid="1" value="' + esc(vv == null ? '' : vv) + '"></div>';
     h += '<div><label for="inv">دەنگی پوچەڵ</label><input id="inv" class="num" inputmode="numeric" data-inv="1" value="' + esc(iv == null ? '' : iv) + '"></div></div>';
     h += '<div id="vstat">' + vStat(c, k) + '</div></div>';
     return h;
@@ -1559,6 +1571,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   function vStat(c, k){
     var ik = invKey(k), vv = (c.valid || {})[ik], ps = stPartySum(c, k), msgs = [];
     if (key(vv) !== '') msgs.push('دەنگی لایەنەکان تا ئێستا: <b class="num">' + fmt(ps) + '</b> لە <b class="num">' + fmt(num(vv)) + '</b>' + (num(vv) - ps > 0 ? ' · ماوە: <b class="num">' + fmt(num(vv) - ps) + '</b>' : num(vv) === ps ? ' · ✓ یەکسانە' : ' · <b>' + fmt(ps - num(vv)) + ' زیادە</b>'));
+    var cst = (c.cast || {})[ik], ivv = (c.inv || {})[ik];
+    if (key(cst) !== '') {
+      if (key(vv) !== '' && num(vv) > num(cst)) msgs.push('<span class="warn">دەنگی دروست (' + fmt(num(vv)) + ') زیاترە لە کۆی دەنگی دراو (' + fmt(num(cst)) + ').</span>');
+      else if (key(vv) !== '' && key(ivv) === '') msgs.push('دەنگی پوچەڵ دەبێت <b class="num">' + fmt(num(cst) - num(vv)) + '</b> بێت.');
+      else if (key(vv) !== '' && key(ivv) !== '') msgs.push(num(vv) + num(ivv) === num(cst) ? 'دروست + پوچەڵ = کۆی دەنگی دراو · ✓ یەکسانە' : '<span class="warn">دروست + پوچەڵ (' + fmt(num(vv) + num(ivv)) + ') یەکسان نییە بە کۆی دەنگی دراو (' + fmt(num(cst)) + ').</span>');
+    }
     var sv = num(c.stVoters[k]), used = num(vv) + num((c.inv || {})[ik]);
     if (sv && used > sv) msgs.push('<span class="warn">دەنگی دروست + پوچەڵ (' + fmt(used) + ') زیاترە لە دەنگدەری وێستگە (' + fmt(sv) + ').</span>');
     if (key(c.voters) && circleUsed(c) > num(c.voters)) msgs.push('<span class="warn">کۆی دەنگەکانی بنکە (' + fmt(circleUsed(c)) + ') زیاترە لە کۆی دەنگدەری بنکە (' + fmt(num(c.voters)) + ').</span>');
@@ -1569,6 +1587,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     if (key(vv) === '') return 'سەرەتا «دەنگی دروست» ی ئەم وێستگەیە بنووسە.';
     var ps = stPartySum(c, k), val = num(vv);
     if (ps > val) return 'کۆی دەنگی لایەنەکان (' + fmt(ps) + ') زیاترە لە دەنگی دروست (' + fmt(val) + '). هەڵەت کردووە.';
+    var cst = (c.cast || {})[ik], ivv = (c.inv || {})[ik];
+    if (key(cst) !== '' && val > num(cst)) return 'دەنگی دروست (' + fmt(val) + ') زیاترە لە کۆی دەنگی دراو (' + fmt(num(cst)) + '). هەڵەت کردووە.';
+    if (key(cst) !== '' && key(ivv) !== '' && val + num(ivv) !== num(cst)) return 'دروست + پوچەڵ (' + fmt(val + num(ivv)) + ') یەکسان نییە بە کۆی دەنگی دراو (' + fmt(num(cst)) + '). هەڵەت کردووە.';
     var others = namedParties().filter(function(x){ return pkeyOf(x) !== p.id; });
     var lastOne = others.every(function(x){ return stDone(c, pkeyOf(x), k); });
     if (lastOne && ps !== val) return 'ئەمە دوایین لایەنە، بەڵام کۆی دەنگی لایەنەکان (' + fmt(ps) + ') یەکسان نییە بە دەنگی دروست (' + fmt(val) + '). ' + fmt(val - ps) + ' کەمە. هەڵەت کردووە.';
@@ -1583,7 +1604,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var k = entSt(c), cur = key(ui.pn);
     var h = '<label style="margin-top:12px">لایەن هەڵبژێرە (کلیکی لێبکە)</label><div class="plist">';
     ps.forEach(function(p){
-      var sel = cur !== '' && key(p.no) === cur, done = stDone(c, p.id, k);
+      var sel = cur !== '' && key(p.no) === cur, done = stDone(c, pkeyOf(p), k);
       h += '<button type="button" class="pbtn' + (sel ? ' on' : '') + (done ? ' done' : '') + '" data-ppick="' + esc(key(p.no)) + '"><span class="pn">' + esc(key(p.no)) + '</span><span class="pnm">' + esc(String(p.name).trim() || 'لایەن') + '</span>' + (done ? '<span class="dn">✓</span>' : '') + '</button>';
     });
     return h + '</div>';
@@ -1593,16 +1614,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var p = entParty();
     if (k < 0) return '';
     if (!p) return key(ui.pn) ? '' : '<p class="empty">ژمارەی لایەنی سیاسی بنووسە.</p>';
-    if (stDone(c, p.id, k)) return '<p class="lock">✓ ' + esc(String(p.name).trim()) + ' لەم وێستگەیە تەواو کراوە و ناگۆڕدرێت.</p>' + detailHtml(c, p, k, true);
+    if (stDone(c, p.id, k)) return '<p class="lock">✓ ' + esc(String(p.name).trim()) + ' لەم وێستگەیە تەواو کراوە و ناگۆڕدرێت.</p>' + detailHtml(c, p, k, true) + '<h3>ئەنجامی وێستگە</h3><div id="stsheet">' + stSheet(c, k, p.gov || '', p.id) + '</div>';
     var v = c.votes[p.id] || {}, sc = (v.sc && v.sc[k]) || {}, h = '';
     h += '<div class="trio"><div><label for="lv">دەنگی لایەن</label><input id="lv" class="num" inputmode="numeric" data-part="lv" value="' + esc(stPart(c, p.id, 'lv', k)) + '"></div>';
     h += '<div><label for="cv">دەنگی کاندید</label><input id="cv" class="num" inputmode="numeric" data-part="cv" value="' + esc(stPart(c, p.id, 'cv', k)) + '"></div>';
     h += '<div class="tot"><div class="k">کۆی گشتی</div><div class="v num" id="sttot">' + (key(stVote(c, p.id, k)) !== '' ? fmt(num(stVote(c, p.id, k))) : '—') + '</div></div></div>';
     h += '<div id="ccheck-top">' + checkHtml(c, p.id, k) + '</div>';
-    h += '<div id="stsheet">' + stSheet(c, k, p.gov || '', p.id) + '</div>';
-    h += '<p class="empty" style="margin-top:6px">دەنگی لایەن = ئەو دەنگانەی تەنها بە لایەن دراون. دەنگی کاندید = کۆی ئەو دەنگانەی بە کاندید دراون.</p>';
     var cnm = candsOf(p);
-    h += '<h3>دەنگی کاندیدەکان لەم وێستگەیە</h3>';
+    h += '<h3>دەنگی کاندیدەکانی ' + esc(String(p.name).trim() || 'لایەن') + '</h3>';
     h += '<p class="empty" style="margin:0 0 8px">ژمارەی کاندید و دەنگەکەی بنووسە بەگوێرەی وەرەقەی کۆمیسیۆن، ئینجا «زیادکردن» دابگرە.</p>';
     h += '<div class="candadd"><div class="cc"><label for="cand-no">ژمارەی کاندید</label><input id="cand-no" class="num" inputmode="numeric"></div><div class="cc"><label for="cand-v">دەنگ</label><input id="cand-v" class="num" inputmode="numeric"></div><button class="btn" type="button" data-candadd="1">+ زیادکردن</button></div>';
     h += '<div id="cand-name" class="candname"></div>';
@@ -1613,6 +1632,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     else ented.forEach(function(qq){ var nmq = String(cnm[qq] || '').trim(); h += '<tr><td class="ix num b">' + qq + '</td><td class="tx">' + (nmq ? esc(nmq) : '<span class="muted">—</span>') + '</td><td class="vc num">' + fmt(num(sc[qq])) + '</td><td class="sm"><button type="button" class="xbtn" data-canddel="' + qq + '">✕</button></td></tr>'; });
     h += '</tbody><tfoot><tr><td colspan="2">کۆی دەنگی کاندیدەکان</td><td class="vc num" id="ptotal">' + fmt(stCandSum(c, p.id, k)) + '</td><td></td></tr></tfoot></table></div>';
     h += '<div id="ccheck">' + checkHtml(c, p.id, k) + '</div>';
+    h += '<p class="empty" style="margin-top:10px">کاتێک لایەنێکی تر هەڵدەبژێریت، ئەم لایەنە خۆکارانە تۆمار دەکرێت.</p>';
+    h += '<h3>ئەنجامی وێستگە</h3><div id="stsheet">' + stSheet(c, k, p.gov || '', p.id) + '</div>';
     h += '<div class="acts"><button class="btn" type="button" data-review="' + c.id + '|' + p.id + '|' + k + '">پێداچوونەوە</button></div>';
     return h;
   }
@@ -2054,8 +2075,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     fsChain = fsChain.then(function(){
       var go = function(){ return fh.createWritable().then(function(w){ return w.write(fsText()).then(function(){ return w.close(); }); }); };
       return (fh.queryPermission ? fh.queryPermission({ mode: 'readwrite' }) : Promise.resolve('granted')).then(function(p){ return p === 'granted' ? go() : fh.requestPermission({ mode: 'readwrite' }).then(function(q){ if (q !== 'granted') throw new Error('مۆڵەت نەدرا'); return go(); }); })
-        .then(function(){ dirty = false; flash = ''; setStatus(''); return true; })
-        .catch(function(e){ setStatus('پاشەکەوت نەکرا لە فایل: ' + ((e && e.message) || 'هەڵە') + ' · «پاشەکەوتکردن» دووبارە دابگرە', true); return false; });
+        .then(function(){ var f0 = flash; dirty = false; flash = ''; setStatus('✓ پاشەکەوت کرا'); svToast(f0); return true; })
+        .catch(function(e){ wantToast = false; setStatus('پاشەکەوت نەکرا لە فایل: ' + ((e && e.message) || 'هەڵە') + ' · «پاشەکەوتکردن» دووبارە دابگرە', true); return false; });
     });
     return fsChain;
   }
@@ -2623,8 +2644,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var head = '<section class="card" style="text-align:center"><h1 style="margin:0;font-size:22px">' + esc(cmName()) + '</h1><p class="empty" style="margin:4px 0 0">داخڵکردنی ئەنجامی بنکە</p></section>';
     if (!state.parties.length || !all.length) return head + renderCenterSetupCard();
     var b = myBanke(), sel = null;
-    if (b) { var no = b.split(':')[1]; all.forEach(function(x){ if (String(x.c.no) === String(no)) sel = x; }); }
+    if (b) { var bmd = b.split(':')[0], bno = b.split(':')[1]; all.forEach(function(x){ if (x.md === bmd && String(x.c.no) === String(bno)) sel = x; }); }
     if (!sel) {
+      if (CLOGIN) {
+        var hl = head + '<section class="card"><p class="empty" style="margin-top:0">ناوی بنکەکەت هەڵبژێرە و وشەی نهێنی بنووسە.</p>';
+        hl += '<label for="cl-name">بنکەی خۆت</label><select id="cl-name">' + all.map(function(x){ return '<option value="' + x.md + ':' + esc(String(x.c.no)) + '">' + esc(MODES[x.md] + ' · ' + cname(x.c, x.i)) + '</option>'; }).join('') + '</select>';
+        hl += '<label for="cl-pw" style="margin-top:10px">وشەی نهێنی</label><input id="cl-pw" type="password" autocomplete="off">';
+        hl += '<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-clogin="1">چوونەژوورەوە</button></div><div id="cl-msg" style="margin-top:8px"></div></section>';
+        return hl;
+      }
       var h = head + '<section class="card"><p class="empty" style="margin-top:0">کام بنکەیە؟ بنکەی خۆت هەڵبژێرە (یەک جار). دواتر تەنها هەمان بنکە دەبینیت.</p>';
       h += '<label for="pick-b">بنکەی خۆت</label><select id="pick-b">' + all.map(function(x){ return '<option value="' + x.md + ':' + esc(String(x.c.no)) + '">' + esc(MODES[x.md] + ' · ' + cname(x.c, x.i)) + '</option>'; }).join('') + '</select>';
       h += '<div class="acts" style="margin-top:12px"><button class="btn" type="button" data-pickbanke="1">دڵنیابوون و دەستپێکردن</button></div></section>';
@@ -2684,8 +2712,40 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   }
   function cleanCircleForDist(c){ var d = JSON.parse(JSON.stringify(c)); var pr = {}; Object.keys(d.votes || {}).forEach(function(pid){ pr[pid] = { lv: {}, st: {}, cv: {}, sc: {}, dn: {} }; }); d.votes = pr; d.valid = {}; d.inv = {}; d.sturn = {}; d.turnout = {}; return d; }
   function genDistPws(){ var used = {}; ['spc', 'gen'].forEach(function(md){ (state.modes[md].circles || []).forEach(function(c){ if (c.distPw) used[c.distPw] = 1; }); }); function mk(){ var p; do { p = String(Math.floor(1000 + Math.random() * 9000)); } while (used[p]); used[p] = 1; return p; } ['spc', 'gen'].forEach(function(md){ (state.modes[md].circles || []).forEach(function(c){ if (!c.distPw) c.distPw = mk(); }); }); }
-  function distPwList(typed){ var l = []; if (typed) l.push(typed); ['spc', 'gen'].forEach(function(md){ (state.modes[md].circles || []).forEach(function(c){ if (c.distPw && l.indexOf(c.distPw) < 0) l.push(c.distPw); }); }); return l; }
+  function distPwList(typed){ var l = []; if (typed) l.push(typed); ['spc', 'gen'].forEach(function(md){ (state.modes[md].circles || []).forEach(function(c){ [c.distPw, c.linkPw].forEach(function(p){ if (p && l.indexOf(p) < 0) l.push(p); }); }); }); return l; }
   function tryDecryptMulti(txt, pws){ var i = 0; return new Promise(function(res, rej){ (function nx(){ if (i >= pws.length) { rej(new Error('وشەی نهێنی هەڵەیە؟')); return; } hbzDecrypt(txt, pws[i++]).then(res, nx); })(); }); }
+  function cleanCircleForLink(c){ var d = cleanCircleForDist(c); delete d.linkPw; return d; }
+  function makeCenterLink(){
+    if (!SELF_HTML) { setStatus('ناتوانرا فایل دروست بکرێت لێرە', true); return; }
+    var list = [];
+    ['gen', 'spc'].forEach(function(md){ (state.modes[md].circles || []).forEach(function(c, i){ if (!c.linkPw) c.linkPw = String(Math.floor(1000 + Math.random() * 9000)); list.push({ md: md, i: i, c: c }); }); });
+    if (!list.length) { setStatus('سەرەتا بنکە زیاد بکە', true); return; }
+    if (!state.parties.length) { setStatus('سەرەتا لایەن زیاد بکە', true); return; }
+    touch(); setStatus('دروست دەکرێت…');
+    var tasks = list.map(function(x){ var salt = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); return cloginHash(salt, x.c.linkPw).then(function(hh){ return { mode: x.md, no: String(x.c.no || ''), name: cname(x.c, x.i), salt: salt, hash: hh }; }); });
+    Promise.all(tasks).then(function(clogins){
+      var ns = JSON.parse(JSON.stringify(state)); ns.users = [];
+      ['gen', 'spc'].forEach(function(md){ ns.modes[md].circles = (ns.modes[md].circles || []).map(cleanCircleForLink); });
+      ns.clogins = clogins; delete ns.archive; delete ns.log;
+      var json = JSON.stringify(ns).replace(/</g, '\\u003c');
+      var out = SELF_HTML.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/, function(m, p1, p2){ return p1 + json + p2; });
+      out = out.replace('<script id="app-js">', '<script>window.__CENTER__=true;window.__LOGIN__=true;<\/script>\n<script id="app-js">');
+      lastLink = { name: 'index.html', text: out };
+      var rows = '', txt = cmName() + ' — وشەی نهێنی بنکەکان\n\n';
+      list.forEach(function(x){ rows += '<tr><td class="tx">' + esc(cname(x.c, x.i)) + '</td><td class="tx vc num b">' + esc(x.c.linkPw) + '</td></tr>'; txt += cname(x.c, x.i) + ' : ' + x.c.linkPw + '\n'; });
+      lastPwList = txt;
+      var o = document.getElementById('link-out'); if (o) o.innerHTML = '<p class="implok" style="margin:14px 0 6px">✓ ئامادەیە. فایلی index.html دابگرە و بیبارە بۆ GitHub. وشەی نهێنی هەر بنکەیەک بە خۆی ڕابگەیەنە:</p><div class="acts"><button class="btn" type="button" data-dllink="1">⬇ داگرتنی index.html</button><button class="btn ghost" type="button" data-copypw="1">📋 کۆپیکردنی لیستی وشەکان</button></div><div class="tablebox" style="margin-top:12px"><table class="xl ro"><thead><tr><th>بنکە</th><th class="vc">وشەی نهێنی</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="empty" style="margin-top:8px">ئەم لیستە لای خۆت بپارێزە — بۆ کۆکردنەوەی ئەنجامەکانیش پێویستە.</p>';
+      setStatus('✓ ئامادەیە');
+    }).catch(function(e){ setStatus('هەڵە: ' + ((e && e.message) || e), true); });
+  }
+  function renderLink(){
+    var tot = (state.modes.spc.circles || []).length + (state.modes.gen.circles || []).length;
+    var h = '<div class="mhead"><button class="btn ghost back" type="button" data-home="1">→ گەڕانەوە</button><h2 class="mt">لینکی بنکە بۆ GitHub (ناو + پاسۆرد)</h2></div>';
+    h += '<section class="card"><p class="empty" style="margin-top:0">فایلی <b>index.html</b> دروست دەبێت کە هەموو بنکە و لایەنەکانی تێدایە (بەبێ ئەنجام). بیبارە بۆ GitHub. هەر بنکەیەک بە <b>ناوی خۆی + وشەی نهێنی</b> دەچێتە ژوورەوە و تەنها بنکەی خۆی دەبینێت — بێ هێنانی فایل.</p>';
+    h += '<p class="empty" style="margin:0 0 10px">ئێستا: <b>' + tot + '</b> بنکە · <b>' + state.parties.length + '</b> لایەن</p>';
+    h += '<div class="acts"><button class="btn" type="button" data-domklink="1">🔗 دروستکردنی index.html و وشە نهێنییەکان</button></div><div id="link-out"></div></section>';
+    return h;
+  }
   function renderDistribute(){
     var tot = (state.modes.spc.circles || []).length + (state.modes.gen.circles || []).length;
     var h = '<div class="mhead"><button class="btn ghost back" type="button" data-home="1">→ گەڕانەوە</button><h2 class="mt">فایلی دەستپێک بۆ بنکەکان</h2></div>';
@@ -2718,7 +2778,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var h = '<div class="mhead"><button class="btn ghost back" type="button" data-home="1">→ گەڕانەوە</button><h2 class="mt">ناردنی فایلی بنکە</h2></div>';
     h += '<section class="card"><p class="empty" style="margin:0 0 12px">بنکەیەک هەڵبژێرە و وشەی نهێنی دابنێ. فایلێکی بچووکی شیفرەکراو (.hbz) دروست دەبێت. ئەو فایلە وەک فایل بە واتسئاپ بنێرە بۆ ناوەند — نەک کۆپیکردنی دەق، چونکە یەک پیتی هەڵە تێکیدەدات. تەنها بە هەمان وشەی نهێنی دەکرێتەوە.</p>';
     h += '<label for="exp-cen">بنکە</label><select id="exp-cen">' + expOptions() + '</select>';
-    var _cpw = ''; if (CENTER) { try { _cpw = localStorage.getItem(BK + '-pw') || ''; } catch (e) {} }
+    var _cpw = ''; if (CENTER) { if (CLOGIN) { _cpw = sessionPw; } else { try { _cpw = localStorage.getItem(BK + '-pw') || ''; } catch (e) {} } }
     if (CENTER && _cpw) h += '<input id="exp-pw" type="hidden" value="' + esc(_cpw) + '"><p class="empty" style="margin-top:12px">بە وشەی نهێنی بنکەکەی خۆت دەنێردرێت (خۆکارانە). تەنها ناوەند دەیکاتەوە.</p>';
     else h += '<label for="exp-pw" style="margin-top:12px">وشەی نهێنی</label><input id="exp-pw" type="text" autocomplete="off" placeholder="کۆدێکی نهێنی، لانیکەم ٤ پیت">';
     h += '<div class="acts" style="margin-top:14px"><button class="btn" type="button" data-doexp="1">🔒 دروستکردنی ناردن</button></div>';
@@ -3189,6 +3249,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     h += tile('data-expc="1"', 'send', 'ناردنی فایلی بنکە', 'بۆ تابلیتی بنکە · شیفرەکراو');
     h += tile('data-impc="1"', 'merge', 'هێنانی فایلی بنکە', 'کۆکردنەوە لە ناوەند');
     h += tile('data-distr="1"', 'send', 'دروستکردنی فایلی دەستپێکی بنکەکان', 'بۆ تابلێتی بنکەکان · شیفرەکراو');
+    h += tile('data-link="1"', 'send', 'لینکی بنکە بۆ GitHub (ناو + پاسۆرد)', 'index.html · بێ هێنانی فایل');
     h += tile('data-parties="1"', 'flag', 'لایەنی سیاسی و کاندید', npp.length + ' لایەن · ' + ncc + ' کاندید', 'main');
     h += tile('data-turn="1"', 'turn', 'ڕێژەی بەشداریکردن', turnActive() ? '● چالاکە تا ' + hh(turnEnd()) : 'ناچالاکە');
     h += tile('data-archive="1"', 'arch', 'ئەرشیف', state.archive.length + ' هەڵبژاردن');
@@ -3488,7 +3549,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       app.innerHTML = ub + '<div class="mhead sec"><button class="btn ghost back" type="button" data-home="1">→ گەڕانەوە</button><div class="st"><span>بنکەی ' + esc(me.circle) + '</span><b>' + MODES[mode] + ' · داخڵکردنی ئەنجام</b></div></div>' + (key(M().voters) ? '<div class="mvbox">کۆی گشتیی دەنگدەر لە سنووری ' + cmName() + ': <b class="num">' + fmt(num(M().voters)) + '</b></div>' : '') + renderEntry();
       return;
     }
-    if (!mode) { app.innerHTML = ub + (screen === 'turn' ? renderTurnout() : screen === 'users' ? renderUsers() : screen === 'settings' ? renderSettings() : screen === 'archive' ? renderArchive() : screen === 'dash' ? renderDash() : screen === 'circles' ? renderCircles() : screen === 'expc' ? renderExportC() : screen === 'impc' ? renderImportC() : screen === 'log' ? renderLog() : screen === 'act' ? renderAct() : screen === 'parties' ? '<div class="mhead"><button class="btn ghost back" type="button" data-home="1">→ گەڕانەوە</button><h2 class="mt">لایەنی سیاسی و کاندید</h2></div><p class="empty" style="margin:0 0 10px">ئەم لیستە یەک جارە و بۆ دەنگدانی تایبەت و گشتی هەردووکیان بەکاردێت.</p>' + renderParties() : screen === 'setup' ? renderCenterSetup() : screen === 'distr' ? renderDistribute() : (CENTER ? renderCenterHome() : renderHome())); return; }
+    if (!mode) { app.innerHTML = ub + (screen === 'turn' ? renderTurnout() : screen === 'users' ? renderUsers() : screen === 'settings' ? renderSettings() : screen === 'archive' ? renderArchive() : screen === 'dash' ? renderDash() : screen === 'circles' ? renderCircles() : screen === 'expc' ? renderExportC() : screen === 'impc' ? renderImportC() : screen === 'log' ? renderLog() : screen === 'act' ? renderAct() : screen === 'parties' ? '<div class="mhead"><button class="btn ghost back" type="button" data-home="1">→ گەڕانەوە</button><h2 class="mt">لایەنی سیاسی و کاندید</h2></div><p class="empty" style="margin:0 0 10px">ئەم لیستە یەک جارە و بۆ دەنگدانی تایبەت و گشتی هەردووکیان بەکاردێت.</p>' + renderParties() : screen === 'setup' ? renderCenterSetup() : screen === 'distr' ? renderDistribute() : screen === 'link' ? renderLink() : (CENTER ? renderCenterHome() : renderHome())); return; }
     if (tab === 'par') { mode = null; tab = null; screen = 'parties'; return render0(); }
     if (typeof tab === 'number' && tab >= M().circles.length) tab = M().circles.length ? M().circles.length - 1 : null;
     if (tab === null) { app.innerHTML = ub + renderModeHead() + renderTabs(); return; }
@@ -3564,6 +3625,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       if (el.id === 'cand-no') { var _cp9 = entParty(), _ne = document.getElementById('cand-name'); if (_ne) { if (String(el.value).trim() === '' || !_cp9) { _ne.innerHTML = ''; } else { var _n9 = parseInt(ndig(el.value), 10), _nm9 = (_n9 >= 1 && _n9 <= 100) ? String(candsOf(_cp9)[_n9] || '').trim() : ''; _ne.innerHTML = (_n9 >= 1 && _n9 <= 100) ? (_nm9 ? '<span class="cnok">✓ ' + esc(_nm9) + '</span>' : '<span class="cnwarn">ناوی ئەم ژمارەیە لە ناوەند دانەنراوە</span>') : '<span class="cnwarn">ژمارە ١ تا ١٠٠</span>'; } } return; }
       if (el.id === 'ent-party') { ui.pn = el.value; saveUi(); setHtml('ent-pinfo', entPinfo(c)); setHtml('ent-body', entBody(c)); return; }
       var sk = entSt(c);
+      if (el.hasAttribute('data-cast')) { if (sk < 0) return; if (!c.cast) c.cast = {}; if (el.value === '') delete c.cast[invKey(sk)]; else c.cast[invKey(sk)] = el.value; touch(); refreshSheet(c, sk); setHtml('vstat', vStat(c, sk)); return; }
       if (el.hasAttribute('data-valid')) { if (sk < 0) return; if (!c.valid) c.valid = {}; if (el.value === '') delete c.valid[invKey(sk)]; else c.valid[invKey(sk)] = el.value; touch(); refreshSheet(c, sk); setHtml('vstat', vStat(c, sk)); return; }
       if (el.hasAttribute('data-inv')) { if (sk < 0) return; if (!c.inv) c.inv = {}; if (el.value === '') delete c.inv[invKey(sk)]; else c.inv[invKey(sk)] = el.value; touch(); refreshSheet(c, sk); setHtml('vstat', vStat(c, sk)); return; }
       p = entParty(); if (!p || sk < 0 || stDone(c, p.id, sk)) return;
@@ -3891,6 +3953,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     if (el.hasAttribute('data-dprint')) { if (!isAdmin()) return; doDashPrint(); return; }
     if (el.hasAttribute('data-expc')) { screen = 'expc'; render(); window.scrollTo(0, 0); return; }
     if (el.hasAttribute('data-distr')) { screen = 'distr'; render(); window.scrollTo(0, 0); return; }
+    if (el.hasAttribute('data-link')) { screen = 'link'; render(); window.scrollTo(0, 0); return; }
+    if (el.hasAttribute('data-domklink')) { makeCenterLink(); return; }
+    if (el.hasAttribute('data-dllink')) { if (lastLink) localSave(lastLink.name, lastLink.text); return; }
+    if (el.hasAttribute('data-clogin')) { var _cn = document.getElementById('cl-name'), _cpwe = document.getElementById('cl-pw'), _msg = document.getElementById('cl-msg'); if (!_cn) return; var _sel = _cn.value, _smd = _sel.split(':')[0], _no = _sel.split(':')[1], _pw = (_cpwe && _cpwe.value) || ''; var _cl = (state.clogins || []).filter(function(x){ return x.mode === _smd && String(x.no) === String(_no); })[0]; if (!_cl) { if (_msg) _msg.innerHTML = '<p class="imperr">بنکە نەدۆزرایەوە</p>'; return; } cloginHash(_cl.salt, _pw).then(function(hh){ if (hh === _cl.hash) { sessionPw = _pw; setMyBanke(_sel); render(); window.scrollTo(0, 0); } else { var m2 = document.getElementById('cl-msg'); if (m2) m2.innerHTML = '<p class="imperr">✗ وشەی نهێنی هەڵەیە</p>'; } }); return; }
     if (el.hasAttribute('data-dodistr')) { doDistribute(); return; }
     if (el.hasAttribute('data-dldist')) { if (lastDist) localSave(lastDist.name, lastDist.text); return; }
     if (el.hasAttribute('data-copypw')) { var _t = lastPwList || ''; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(_t).then(function(){ setStatus('✓ لیستی وشەکان کۆپی کرا'); }, function(){ setStatus('کۆپی نەکرا', true); }); return; }
@@ -3917,7 +3983,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       if (_v2 && _v2.sc && _v2.sc[_k2]) { delete _v2.sc[_k2][_dq]; touch(); }
       setHtml('ent-pinfo', entPinfo(_c2)); setHtml('ent-body', entBody(_c2)); return;
     }
-    if (el.hasAttribute('data-ppick')) { ui.pn = el.getAttribute('data-ppick') || ''; try { saveUi(); } catch (e) {} var _c = entCircle(); var _pi = document.getElementById('ent-party'); if (_pi) _pi.value = ui.pn; setHtml('ent-plist', entPlist(_c)); setHtml('ent-pinfo', entPinfo(_c)); setHtml('ent-body', entBody(_c)); var _eb = document.getElementById('ent-body'); if (_eb) _eb.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    if (el.hasAttribute('data-ppick')) {
+      var _ac = entCircle(), _ap = entParty(), _ak = _ac ? entSt(_ac) : -1, _np = el.getAttribute('data-ppick') || '';
+      if (_ac && _ap && _ak >= 0 && key(_np) !== key(ui.pn) && !stDone(_ac, _ap.id, _ak) && (key(stVote(_ac, _ap.id, _ak)) !== '' || stCandSum(_ac, _ap.id, _ak) > 0)) {
+        skipCand = true; document.getElementById('save').click(); skipCand = false;
+        if (!stDone(_ac, _ap.id, _ak)) return;
+      }
+      ui.pn = _np; try { saveUi(); } catch (e) {} var _c = entCircle(); var _pi = document.getElementById('ent-party'); if (_pi) _pi.value = ui.pn; setHtml('ent-plist', entPlist(_c)); setHtml('ent-pinfo', entPinfo(_c)); setHtml('ent-body', entBody(_c)); var _eb = document.getElementById('ent-body'); if (_eb) _eb.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     if (el.hasAttribute('data-centry')) { mode = el.getAttribute('data-centry'); tab = 'ent'; screen = null; if (ui) ui.view = 'form'; render(); window.scrollTo(0, 0); return; }
     if (el.hasAttribute('data-impc')) { screen = 'impc'; render(); window.scrollTo(0, 0); return; }
     if (el.hasAttribute('data-doexp')) { doExport(); return; }
@@ -4070,6 +4142,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   });
   var flash = '', skipCand = false;
   document.getElementById('save').addEventListener('click', function(){
+    wantToast = true;
     if (mode && tab === 'ent' && ui.view !== 'rv') {
       var sc0 = entCircle(), sp0 = entParty(), sk0 = sc0 ? entSt(sc0) : -1;
       if (sc0 && sp0 && sk0 >= 0 && !stDone(sc0, sp0.id, sk0)) {
@@ -4113,16 +4186,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     state.ts = Date.now(); persistLocal();
     if (!artifact) {
       if (SA && fh) { fsWrite(); return; }
-      if (SA) { if (FSAPI) setStatus('⚠ هیچ فایلێکی داتا نەکراوەتەوە: گۆڕانکارییەکان پاشەکەوت ناکرێن. لە سەرەوە فایلەکە بکەرەوە یان دروستی بکە.', true); flash = ''; return; }
-      setStatus((flash ? flash + ' · ' : '') + 'تەنها لەسەر ئەم ئامێرە', true); flash = ''; return;
+      if (SA) { wantToast = false; if (FSAPI) setStatus('⚠ هیچ فایلێکی داتا نەکراوەتەوە: گۆڕانکارییەکان پاشەکەوت ناکرێن. لە سەرەوە فایلەکە بکەرەوە یان دروستی بکە.', true); flash = ''; return; }
+      setStatus('✓ ' + (flash ? flash + ' · ' : 'پاشەکەوت کرا · ') + 'لەسەر ئەم ئامێرە'); svToast(flash); flash = ''; return;
     }
     setStatus(SA ? '' : 'پاشەکەوت دەکرێت…');
     try { sessionStorage.setItem(KEY + '-resume', JSON.stringify({ mode: mode, tab: tab, ui: ui, screen: screen, tm: tm, tv: tv, flash: flash, cnp: cnp, cng: cng, circM: circM, fromC: fromC, y: window.scrollY || 0 })); } catch (e) {}
     clearPatch();
     pubBusy = true;
-    artifact.publish(buildDoc()).then(function(){ pubBusy = false; dirty = pubAgain; if (pubAgain) { pubAgain = false; schedAuto(); } setStatus(flash || '✓ پاشەکەوت کرا'); flash = ''; if (screen === 'turn') state.modes[tm].circles.forEach(function(c, i){ if (document.getElementById('gb-' + i + '-' + HOURS[0])) stTurnRefresh(c, i); }); })
+    artifact.publish(buildDoc()).then(function(){ pubBusy = false; dirty = pubAgain; if (pubAgain) { pubAgain = false; schedAuto(); } setStatus(flash || '✓ پاشەکەوت کرا'); svToast(flash); flash = ''; if (screen === 'turn') state.modes[tm].circles.forEach(function(c, i){ if (document.getElementById('gb-' + i + '-' + HOURS[0])) stTurnRefresh(c, i); }); })
       .catch(function(e){
-        var m = e && (e.code || e.message) || '';
+        var m = e && (e.code || e.message) || ''; wantToast = false;
         if (/not_granted|not_writer/.test(m)) setStatus('مۆڵەتی پاشەکەوتکردنت نییە. داتاکە تەنها لەسەر ئەم ئامێرەیە.', true);
         else setStatus('پاشەکەوت نەکرا. هەوڵ دەدرێتەوە…', true);
         pubBusy = false; pubAgain = false; if (dirty) { clearTimeout(autoT); autoT = setTimeout(function(){ if (dirty && !needLogin()) pubNow(); }, 8000); }
@@ -4216,6 +4289,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     window.claude.use('sample').then(function(sm){ if (!sm) return; return (sm.limits ? sm.limits() : Promise.resolve({ images: true })).then(function(l){ if (l && l.images) { sampler = sm; if (mode && tab === 'ent') { var ec0 = entCircle(); if (ec0 && document.getElementById('ocrcbox')) setHtml('ocrcbox', ocrCircleHtml(ec0)); rerenderOcr(); } if (mode && typeof tab === 'number') cocrRerender(); if (mode && tab === 'par') render(); } }); }).catch(function(){});
   }
 })();
-</script>
-</body>
-</html>
+</script></body></html>
