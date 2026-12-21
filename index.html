@@ -2167,7 +2167,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   }
   window.addEventListener('beforeunload', function(e){ if (SA && dirty) { e.preventDefault(); e.returnValue = ''; } });
   function localSave(name, data){
-    var ty = /\.xlsx$/i.test(name) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : /\.html?$/i.test(name) ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
+    var ty = /\.json$/i.test(name) ? 'application/json' : /\.xlsx$/i.test(name) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : /\.html?$/i.test(name) ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
     var bl = new Blob([data], { type: ty }), u = URL.createObjectURL(bl), a = document.createElement('a');
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(u); }, 1500);
   }
@@ -2632,7 +2632,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var h = '<section class="card"><p class="empty" style="margin-top:0">① فایلی دەستپێک کە لە ناوەندەوە بۆت هاتووە بیهێنە (یەک جار). دوای ئەوە بنکەی خۆت هەڵدەبژێریت و تەنها ئەنجام داخڵ دەکەیت.</p>';
     h += '<label for="setup-pw">وشەی نهێنی (لە ناوەندەوە)</label><input id="setup-pw" type="text" autocomplete="off" placeholder="وشەی نهێنی">';
     h += '<div class="acts" style="margin-top:12px"><label class="btn" for="setup-in">📂 هێنانی فایلی دەستپێک</label></div>';
-    h += '<input id="setup-in" type="file" accept=".hbz,.json,application/json" hidden>';
+    h += '<input id="setup-in" type="file" accept=".hbz,.json,.txt,application/json,text/plain" hidden>';
     h += '<label for="setup-text" style="margin-top:12px">یان دەقی شیفرەکراو لێرە دابنێ</label><textarea id="setup-text" style="width:100%;height:70px;direction:ltr;font-family:monospace;font-size:11px"></textarea>';
     h += '<div class="acts" style="margin-top:8px"><button class="btn ghost" type="button" data-setuptext="1">هێنان لە دەق</button></div>';
     h += '<div id="setup-log" style="margin-top:10px"></div></section>';
@@ -2790,7 +2790,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     h += '<section class="card"><p class="empty" style="margin:0 0 12px">هەموو فایلی بنکەکان <b>پێکەوە</b> هەڵبژێرە (دەکرێت دەیان فایل بەیەکجار)، یەک جار وشەی نهێنی بنووسە، هەمووی خۆکارانە دێنە ناو داشبۆردی ناوەندی. ئەگەر بنکەیەک پێشتر هاتبێت، نوێترین فایل جێگای دەگرێتەوە.</p>';
     h += '<label for="imp-pw">وشەی نهێنی</label><input id="imp-pw" type="text" autocomplete="off">';
     h += '<div class="acts" style="margin-top:14px"><label class="btn" for="imp-in">📂 هەڵبژاردنی هەموو فایلەکان بەیەکجار</label></div>';
-    h += '<input id="imp-in" type="file" accept=".hbz,.json,application/json" multiple hidden>';
+    h += '<input id="imp-in" type="file" accept=".hbz,.json,.txt,application/json,text/plain" multiple hidden>';
     h += '<label for="imp-text" style="margin-top:14px">یان (ئەگەر ناچار بوویت) دەقی شیفرەکراو لێرە دابنێ — تەنها یەک بنکە</label><textarea id="imp-text" style="width:100%;height:80px;direction:ltr;font-family:monospace;font-size:11px"></textarea>';
     h += '<div class="acts" style="margin-top:8px"><button class="btn" type="button" data-imptext="1">هێنان لە نووسین</button></div>';
     h += '<div id="imp-log" style="margin-top:14px"></div></section>';
@@ -2808,7 +2808,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     circle.votesByNo = vByNo; delete circle.votes;
     var payload = { app: 'hbz-center', v: 1, committee: cmName(), mode: md, no: String(c.no || ''), circle: circle };
     setStatus('شیفرە دەکرێت…');
-    var nm = (cmName() + ' - ' + MODES[md] + ' - بنکە ' + (c.no || '')).replace(/[\\\/:*?"<>|]/g, '-') + '.hbz';
+    var nm = (cmName() + ' - ' + MODES[md] + ' - بنکە ' + (c.no || '')).replace(/[\\\/:*?"<>|]/g, '-') + '.json';
     hbzEncrypt(payload, pw).then(function(txt){
       lastExp = { name: nm, text: txt };
       var out = document.getElementById('exp-out'); if (out) {
@@ -3994,7 +3994,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     if (el.hasAttribute('data-impc')) { screen = 'impc'; render(); window.scrollTo(0, 0); return; }
     if (el.hasAttribute('data-doexp')) { doExport(); return; }
     if (el.hasAttribute('data-copyexp')) { var ta = document.getElementById('exp-txt'); if (ta) { ta.focus(); ta.select(); var okc = false; try { okc = document.execCommand('copy'); } catch (e) {} if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(function(){ setStatus('✓ کۆپی کرا. لە واتسئاپ paste بکە'); }).catch(function(){ setStatus(okc ? '✓ کۆپی کرا' : 'کۆپی نەکرا، بە دەست هەڵیبژێرە', !okc); }); else setStatus(okc ? '✓ کۆپی کرا' : 'بە دەست هەڵیبژێرە و کۆپی بکە', !okc); } return; }
-    if (el.hasAttribute('data-dlexp')) { if (lastExp) localSave(lastExp.name, lastExp.text); return; }
+    if (el.hasAttribute('data-dlexp')) {
+      if (!lastExp) return;
+      var _xf = null; try { _xf = new File([lastExp.text], lastExp.name, { type: 'application/json' }); } catch (e) {}
+      if (_xf && navigator.canShare && navigator.share && navigator.canShare({ files: [_xf] })) {
+        navigator.share({ files: [_xf], title: lastExp.name }).then(function(){ setStatus('✓ فایلەکە نێردرا'); }).catch(function(e){ if (!e || e.name !== 'AbortError') { localSave(lastExp.name, lastExp.text); } });
+      } else localSave(lastExp.name, lastExp.text);
+      return;
+    }
     if (el.hasAttribute('data-imptext')) { var tt = document.getElementById('imp-text'); if (tt && tt.value.trim()) doImportText(tt.value.trim()); else setStatus('نووسینەکە دابنێ', true); return; }
     if (el.hasAttribute('data-circles')) { mode = null; tab = null; fromC = false; screen = 'circles'; render(); window.scrollTo(0, 0); return; }
     if (el.hasAttribute('data-cm')) { circM = el.getAttribute('data-cm') === 'gen' ? 'gen' : 'spc'; render(); return; }
